@@ -26,6 +26,20 @@ jobs:
             key: maven-${{ hashFiles('**/pom.xml') }}
             restore-keys: maven-${{ runner.os }}-
 
+
         - run: mvn test
-
-
+        - run: docker build . --tag hej-github:test
+        - run: |
+            # start container i bagrunden
+            docker run -d --name test-container -p 8080:8080 myapp:test
+            
+            # vent på applikation starter
+            sleep 30
+            
+            # Test at applikation starter 
+            curl -f http://localhost:8080/healthz || exit 1
+            
+            # Ryd op 
+            docker stop test-container
+            docker rm test-container
+            
